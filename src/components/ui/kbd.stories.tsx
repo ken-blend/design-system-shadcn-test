@@ -5,6 +5,8 @@ import { ButtonGroup } from "@/components/ui/button-group"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { SearchIcon } from "lucide-react"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group"
+import * as React from "react"
+import { useTranslation, type Translations } from "@/lib/language-selector"
 
 // ---- example 1 ----
 function KbdDemo() {
@@ -97,6 +99,42 @@ function KbdInputGroup() {
   )
 }
 
+// ---- example 6 ----
+const translations: Translations = {
+  en: {
+    dir: "ltr",
+    values: {},
+  },
+  ar: {
+    dir: "rtl",
+    values: {},
+  },
+  he: {
+    dir: "rtl",
+    values: {},
+  },
+}
+
+function KbdRtl() {
+  const { dir } = useTranslation(translations, "ar")
+
+  return (
+    <div className="flex flex-col items-center gap-4" dir={dir}>
+      <KbdGroup>
+        <Kbd>⌘</Kbd>
+        <Kbd>⇧</Kbd>
+        <Kbd>⌥</Kbd>
+        <Kbd>⌃</Kbd>
+      </KbdGroup>
+      <KbdGroup>
+        <Kbd>Ctrl</Kbd>
+        <span>+</span>
+        <Kbd>B</Kbd>
+      </KbdGroup>
+    </div>
+  )
+}
+
 const meta = {
   title: "Components/Kbd",
   tags: ["autodocs"],
@@ -129,4 +167,9 @@ export const KbdTooltipStory: Story = {
 export const KbdInputGroupStory: Story = {
   name: "Input Group",
   render: () => <KbdInputGroup />,
+}
+
+export const KbdRtlStory: Story = {
+  name: "Rtl",
+  render: () => <KbdRtl />,
 }

@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { BookmarkIcon, BoldIcon, ItalicIcon } from "lucide-react"
 import { Toggle } from "@/components/ui/toggle"
+import * as React from "react"
+import { useTranslation, type Translations } from "@/lib/language-selector"
 
 // ---- example 1 ----
 function ToggleDemo() {
@@ -69,6 +71,39 @@ function ToggleDisabled() {
   )
 }
 
+// ---- example 6 ----
+const translations: Translations = {
+  en: {
+    dir: "ltr",
+    values: {
+      label: "Bookmark",
+    },
+  },
+  ar: {
+    dir: "rtl",
+    values: {
+      label: "إشارة مرجعية",
+    },
+  },
+  he: {
+    dir: "rtl",
+    values: {
+      label: "סימנייה",
+    },
+  },
+}
+
+function ToggleRtl() {
+  const { dir, t } = useTranslation(translations, "ar")
+
+  return (
+    <Toggle aria-label="Toggle bookmark" size="sm" variant="outline" dir={dir}>
+      <BookmarkIcon className="group-aria-pressed/toggle:fill-foreground" />
+      {t.label}
+    </Toggle>
+  )
+}
+
 const meta = {
   title: "Components/Toggle",
   tags: ["autodocs"],
@@ -101,4 +136,9 @@ export const ToggleSizesStory: Story = {
 export const ToggleDisabledStory: Story = {
   name: "Disabled",
   render: () => <ToggleDisabled />,
+}
+
+export const ToggleRtlStory: Story = {
+  name: "Rtl",
+  render: () => <ToggleRtl />,
 }

@@ -6,6 +6,8 @@ import { Badge } from "@/components/ui/badge"
 import { ArrowUpIcon } from "lucide-react"
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupTextarea } from "@/components/ui/input-group"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
+import * as React from "react"
+import { useTranslation, type Translations } from "@/lib/language-selector"
 
 // ---- example 1 ----
 function SpinnerDemo() {
@@ -124,6 +126,54 @@ function SpinnerEmpty() {
   )
 }
 
+// ---- example 7 ----
+const translations: Translations = {
+  en: {
+    dir: "ltr",
+    values: {
+      title: "Processing payment...",
+      amount: "$100.00",
+    },
+  },
+  ar: {
+    dir: "rtl",
+    values: {
+      title: "جاري معالجة الدفع...",
+      amount: "١٠٠.٠٠ دولار",
+    },
+  },
+  he: {
+    dir: "rtl",
+    values: {
+      title: "מעבד תשלום...",
+      amount: "$100.00",
+    },
+  },
+}
+
+function SpinnerRtl() {
+  const { dir, t } = useTranslation(translations, "ar")
+
+  return (
+    <div
+      className="flex w-full max-w-xs flex-col gap-4 [--radius:1rem]"
+      dir={dir}
+    >
+      <Item variant="muted" dir={dir}>
+        <ItemMedia>
+          <Spinner />
+        </ItemMedia>
+        <ItemContent>
+          <ItemTitle className="line-clamp-1">{t.title}</ItemTitle>
+        </ItemContent>
+        <ItemContent className="flex-none justify-end">
+          <span className="text-sm tabular-nums">{t.amount}</span>
+        </ItemContent>
+      </Item>
+    </div>
+  )
+}
+
 const meta = {
   title: "Components/Spinner",
   tags: ["autodocs"],
@@ -161,4 +211,9 @@ export const SpinnerInputGroupStory: Story = {
 export const SpinnerEmptyStory: Story = {
   name: "Empty",
   render: () => <SpinnerEmpty />,
+}
+
+export const SpinnerRtlStory: Story = {
+  name: "Rtl",
+  render: () => <SpinnerRtl />,
 }

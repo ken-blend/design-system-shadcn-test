@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import * as React from "react"
+import { useTranslation, type Translations } from "@/lib/language-selector"
 
 // ---- example 1 ----
 function SkeletonDemo() {
@@ -86,6 +88,36 @@ function SkeletonTable() {
   )
 }
 
+// ---- example 7 ----
+const translations: Translations = {
+  en: {
+    dir: "ltr",
+    values: {},
+  },
+  ar: {
+    dir: "rtl",
+    values: {},
+  },
+  he: {
+    dir: "rtl",
+    values: {},
+  },
+}
+
+function SkeletonRtl() {
+  const { dir } = useTranslation(translations, "ar")
+
+  return (
+    <div className="flex items-center gap-4" dir={dir}>
+      <Skeleton className="h-12 w-12 rounded-full" />
+      <div className="space-y-2">
+        <Skeleton className="h-4 w-[250px]" />
+        <Skeleton className="h-4 w-[200px]" />
+      </div>
+    </div>
+  )
+}
+
 const meta = {
   title: "Components/Skeleton",
   tags: ["autodocs"],
@@ -123,4 +155,9 @@ export const SkeletonFormStory: Story = {
 export const SkeletonTableStory: Story = {
   name: "Table",
   render: () => <SkeletonTable />,
+}
+
+export const SkeletonRtlStory: Story = {
+  name: "Rtl",
+  render: () => <SkeletonRtl />,
 }

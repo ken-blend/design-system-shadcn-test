@@ -3,6 +3,7 @@ import { Calculator, Calendar, CreditCard, Settings, Smile, User, CreditCardIcon
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut, CommandDialog } from "@/components/ui/command"
 import * as React from "react"
 import { Button } from "@/components/ui/button"
+import { useTranslation, type Translations } from "@/lib/language-selector"
 
 // ---- example 1 ----
 function CommandDemo() {
@@ -307,6 +308,97 @@ function CommandManyItems() {
   )
 }
 
+// ---- example 6 ----
+const translations: Translations = {
+  en: {
+    dir: "ltr",
+    values: {
+      placeholder: "Type a command or search...",
+      empty: "No results found.",
+      suggestions: "Suggestions",
+      calendar: "Calendar",
+      searchEmoji: "Search Emoji",
+      calculator: "Calculator",
+      settings: "Settings",
+      profile: "Profile",
+      billing: "Billing",
+    },
+  },
+  ar: {
+    dir: "rtl",
+    values: {
+      placeholder: "اكتب أمرًا أو ابحث...",
+      empty: "لم يتم العثور على نتائج.",
+      suggestions: "اقتراحات",
+      calendar: "التقويم",
+      searchEmoji: "البحث عن الرموز التعبيرية",
+      calculator: "الآلة الحاسبة",
+      settings: "الإعدادات",
+      profile: "الملف الشخصي",
+      billing: "الفوترة",
+    },
+  },
+  he: {
+    dir: "rtl",
+    values: {
+      placeholder: "הקלד פקודה או חפש...",
+      empty: "לא נמצאו תוצאות.",
+      suggestions: "הצעות",
+      calendar: "לוח שנה",
+      searchEmoji: "חפש אמוג'י",
+      calculator: "מחשבון",
+      settings: "הגדרות",
+      profile: "פרופיל",
+      billing: "חיוב",
+    },
+  },
+}
+
+function CommandRtl() {
+  const { dir, t } = useTranslation(translations, "ar")
+
+  return (
+    <Command className="max-w-sm rounded-lg border" dir={dir}>
+      <CommandInput placeholder={t.placeholder} dir={dir} />
+      <CommandList>
+        <CommandEmpty>{t.empty}</CommandEmpty>
+        <CommandGroup heading={t.suggestions}>
+          <CommandItem>
+            <Calendar />
+            <span>{t.calendar}</span>
+          </CommandItem>
+          <CommandItem>
+            <Smile />
+            <span>{t.searchEmoji}</span>
+          </CommandItem>
+          <CommandItem disabled>
+            <Calculator />
+            <span>{t.calculator}</span>
+          </CommandItem>
+        </CommandGroup>
+        <CommandSeparator />
+        <CommandGroup heading={t.settings}>
+          <CommandItem>
+            <User />
+            <span>{t.profile}</span>
+            <CommandShortcut>⌘P</CommandShortcut>
+          </CommandItem>
+          <CommandItem>
+            <CreditCard />
+            <span>{t.billing}</span>
+            <CommandShortcut>⌘B</CommandShortcut>
+          </CommandItem>
+          <CommandItem>
+            <Settings />
+            <span>{t.settings}</span>
+            <CommandShortcut>⌘S</CommandShortcut>
+          </CommandItem>
+        </CommandGroup>
+      </CommandList>
+    </Command>
+  )
+}
+
 const meta = {
   title: "Components/Command",
   tags: ["autodocs"],
@@ -339,4 +431,9 @@ export const CommandWithGroupsStory: Story = {
 export const CommandManyItemsStory: Story = {
   name: "Many Items",
   render: () => <CommandManyItems />,
+}
+
+export const CommandRtlStory: Story = {
+  name: "Rtl",
+  render: () => <CommandRtl />,
 }

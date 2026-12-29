@@ -1,7 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
-import { Field, FieldContent, FieldDescription, FieldLabel, FieldGroup } from "@/components/ui/field"
+import { Field, FieldContent, FieldDescription, FieldLabel, FieldGroup, FieldTitle } from "@/components/ui/field"
+import * as React from "react"
+import { useTranslation, type Translations } from "@/lib/language-selector"
 
 // ---- example 1 ----
 function SwitchDemo() {
@@ -73,6 +75,80 @@ function SwitchSizes() {
   )
 }
 
+// ---- example 6 ----
+function SwitchChoiceCard() {
+  return (
+    <FieldGroup className="w-full max-w-sm">
+      <FieldLabel htmlFor="switch-share">
+        <Field orientation="horizontal">
+          <FieldContent>
+            <FieldTitle>Share across devices</FieldTitle>
+            <FieldDescription>
+              Focus is shared across devices, and turns off when you leave the
+              app.
+            </FieldDescription>
+          </FieldContent>
+          <Switch id="switch-share" />
+        </Field>
+      </FieldLabel>
+      <FieldLabel htmlFor="switch-notifications">
+        <Field orientation="horizontal">
+          <FieldContent>
+            <FieldTitle>Enable notifications</FieldTitle>
+            <FieldDescription>
+              Receive notifications when focus mode is enabled or disabled.
+            </FieldDescription>
+          </FieldContent>
+          <Switch id="switch-notifications" defaultChecked />
+        </Field>
+      </FieldLabel>
+    </FieldGroup>
+  )
+}
+
+// ---- example 7 ----
+const translations: Translations = {
+  en: {
+    dir: "ltr",
+    values: {
+      label: "Share across devices",
+      description:
+        "Focus is shared across devices, and turns off when you leave the app.",
+    },
+  },
+  ar: {
+    dir: "rtl",
+    values: {
+      label: "المشاركة عبر الأجهزة",
+      description:
+        "يتم مشاركة التركيز عبر الأجهزة، ويتم إيقاف تشغيله عند مغادرة التطبيق.",
+    },
+  },
+  he: {
+    dir: "rtl",
+    values: {
+      label: "שיתוף בין מכשירים",
+      description: "המיקוד משותף בין מכשירים, וכבה כשאתה עוזב את האפליקציה.",
+    },
+  },
+}
+
+function SwitchRtl() {
+  const { dir, t } = useTranslation(translations, "ar")
+
+  return (
+    <Field orientation="horizontal" className="max-w-sm" dir={dir}>
+      <FieldContent>
+        <FieldLabel htmlFor="switch-focus-mode-rtl" dir={dir}>
+          {t.label}
+        </FieldLabel>
+        <FieldDescription dir={dir}>{t.description}</FieldDescription>
+      </FieldContent>
+      <Switch id="switch-focus-mode-rtl" dir={dir} />
+    </Field>
+  )
+}
+
 const meta = {
   title: "Components/Switch",
   tags: ["autodocs"],
@@ -105,4 +181,14 @@ export const SwitchInvalidStory: Story = {
 export const SwitchSizesStory: Story = {
   name: "Sizes",
   render: () => <SwitchSizes />,
+}
+
+export const SwitchChoiceCardStory: Story = {
+  name: "Choice Card",
+  render: () => <SwitchChoiceCard />,
+}
+
+export const SwitchRtlStory: Story = {
+  name: "Rtl",
+  render: () => <SwitchRtl />,
 }

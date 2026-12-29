@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { Slider } from "@/components/ui/slider"
 import * as React from "react"
 import { Label } from "@/components/ui/label"
+import { useTranslation, type Translations } from "@/lib/language-selector"
 
 // ---- example 1 ----
 function SliderDemo() {
@@ -98,6 +99,36 @@ function SliderDisabled() {
   )
 }
 
+// ---- example 7 ----
+const translations: Translations = {
+  en: {
+    dir: "ltr",
+    values: {},
+  },
+  ar: {
+    dir: "rtl",
+    values: {},
+  },
+  he: {
+    dir: "rtl",
+    values: {},
+  },
+}
+
+function SliderRtl() {
+  const { dir } = useTranslation(translations, "ar")
+
+  return (
+    <Slider
+      defaultValue={[75]}
+      max={100}
+      step={1}
+      className="mx-auto w-full max-w-xs"
+      dir={dir}
+    />
+  )
+}
+
 const meta = {
   title: "Components/Slider",
   tags: ["autodocs"],
@@ -135,4 +166,9 @@ export const SliderControlledStory: Story = {
 export const SliderDisabledStory: Story = {
   name: "Disabled",
   render: () => <SliderDisabled />,
+}
+
+export const SliderRtlStory: Story = {
+  name: "Rtl",
+  render: () => <SliderRtl />,
 }

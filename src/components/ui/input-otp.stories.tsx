@@ -1,8 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { InputOTP, InputOTPGroup, InputOTPSlot, InputOTPSeparator } from "@/components/ui/input-otp"
 import { REGEXP_ONLY_DIGITS, REGEXP_ONLY_DIGITS_AND_CHARS } from "input-otp"
-import { Field, FieldLabel } from "@/components/ui/field"
+import { Field, FieldLabel, FieldDescription } from "@/components/ui/field"
 import * as React from "react"
+import { RefreshCwIcon } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { useTranslation, type Translations } from "@/lib/language-selector"
 
 // ---- example 1 ----
 function InputOTPDemo() {
@@ -168,6 +172,113 @@ function InputOTPAlphanumeric() {
   )
 }
 
+// ---- example 9 ----
+function InputOTPForm() {
+  return (
+    <Card className="mx-auto max-w-md">
+      <CardHeader>
+        <CardTitle>Verify your login</CardTitle>
+        <CardDescription>
+          Enter the verification code we sent to your email address:{" "}
+          <span className="font-medium">m@example.com</span>.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Field>
+          <div className="flex items-center justify-between">
+            <FieldLabel htmlFor="otp-verification">
+              Verification code
+            </FieldLabel>
+            <Button variant="outline" size="xs">
+              <RefreshCwIcon />
+              Resend Code
+            </Button>
+          </div>
+          <InputOTP maxLength={6} id="otp-verification" required>
+            <InputOTPGroup className="*:data-[slot=input-otp-slot]:h-12 *:data-[slot=input-otp-slot]:w-11 *:data-[slot=input-otp-slot]:text-xl">
+              <InputOTPSlot index={0} />
+              <InputOTPSlot index={1} />
+              <InputOTPSlot index={2} />
+            </InputOTPGroup>
+            <InputOTPSeparator className="mx-2" />
+            <InputOTPGroup className="*:data-[slot=input-otp-slot]:h-12 *:data-[slot=input-otp-slot]:w-11 *:data-[slot=input-otp-slot]:text-xl">
+              <InputOTPSlot index={3} />
+              <InputOTPSlot index={4} />
+              <InputOTPSlot index={5} />
+            </InputOTPGroup>
+          </InputOTP>
+          <FieldDescription>
+            <a href="#">I no longer have access to this email address.</a>
+          </FieldDescription>
+        </Field>
+      </CardContent>
+      <CardFooter>
+        <Field>
+          <Button type="submit" className="w-full">
+            Verify
+          </Button>
+          <div className="text-sm text-muted-foreground">
+            Having trouble signing in?{" "}
+            <a
+              href="#"
+              className="underline underline-offset-4 transition-colors hover:text-primary"
+            >
+              Contact support
+            </a>
+          </div>
+        </Field>
+      </CardFooter>
+    </Card>
+  )
+}
+
+// ---- example 10 ----
+const translations: Translations = {
+  en: {
+    dir: "ltr",
+    values: {
+      verificationCode: "Verification code",
+    },
+  },
+  ar: {
+    dir: "rtl",
+    values: {
+      verificationCode: "رمز التحقق",
+    },
+  },
+  he: {
+    dir: "rtl",
+    values: {
+      verificationCode: "קוד אימות",
+    },
+  },
+}
+
+function InputOTPRtl() {
+  const { dir, t } = useTranslation(translations, "ar")
+
+  return (
+    <Field className="mx-auto max-w-xs">
+      <FieldLabel htmlFor="input-otp-rtl">{t.verificationCode}</FieldLabel>
+      <InputOTP
+        maxLength={6}
+        defaultValue="123456"
+        dir={dir}
+        id="input-otp-rtl"
+      >
+        <InputOTPGroup>
+          <InputOTPSlot index={0} />
+          <InputOTPSlot index={1} />
+          <InputOTPSlot index={2} />
+          <InputOTPSlot index={3} />
+          <InputOTPSlot index={4} />
+          <InputOTPSlot index={5} />
+        </InputOTPGroup>
+      </InputOTP>
+    </Field>
+  )
+}
+
 const meta = {
   title: "Components/InputOtp",
   tags: ["autodocs"],
@@ -215,4 +326,14 @@ export const InputOTPFourDigitsStory: Story = {
 export const InputOTPAlphanumericStory: Story = {
   name: "Input OTPAlphanumeric",
   render: () => <InputOTPAlphanumeric />,
+}
+
+export const InputOTPFormStory: Story = {
+  name: "Input OTPForm",
+  render: () => <InputOTPForm />,
+}
+
+export const InputOTPRtlStory: Story = {
+  name: "Input OTPRtl",
+  render: () => <InputOTPRtl />,
 }

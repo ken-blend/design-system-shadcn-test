@@ -1,8 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { ArrowUpIcon, CircleFadingArrowUpIcon } from "lucide-react"
+import { ArrowUpIcon, CircleFadingArrowUpIcon, ArrowUpRightIcon, ArchiveIcon, ArrowLeftIcon, CalendarPlusIcon, ClockIcon, ListFilterIcon, MailCheckIcon, MoreHorizontalIcon, TagIcon, Trash2Icon, ArrowRightIcon, PlusIcon } from "lucide-react"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { IconGitBranch, IconGitFork } from "@tabler/icons-react"
 import { Spinner } from "@/components/ui/spinner"
+import * as React from "react"
+import { ButtonGroup } from "@/components/ui/button-group"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { useTranslation, type Translations } from "@/lib/language-selector"
 
 // ---- example 1 ----
 function ButtonDemo() {
@@ -110,6 +114,177 @@ function ButtonRender() {
   )
 }
 
+// ---- example 13 ----
+function ButtonSize() {
+  return (
+    <div className="flex flex-col items-start gap-8 sm:flex-row">
+      <div className="flex items-start gap-2">
+        <Button size="xs" variant="outline">
+          Extra Small
+        </Button>
+        <Button size="icon-xs" aria-label="Submit" variant="outline">
+          <ArrowUpRightIcon />
+        </Button>
+      </div>
+      <div className="flex items-start gap-2">
+        <Button size="sm" variant="outline">
+          Small
+        </Button>
+        <Button size="icon-sm" aria-label="Submit" variant="outline">
+          <ArrowUpRightIcon />
+        </Button>
+      </div>
+      <div className="flex items-start gap-2">
+        <Button variant="outline">Default</Button>
+        <Button size="icon" aria-label="Submit" variant="outline">
+          <ArrowUpRightIcon />
+        </Button>
+      </div>
+      <div className="flex items-start gap-2">
+        <Button variant="outline" size="lg">
+          Large
+        </Button>
+        <Button size="icon-lg" aria-label="Submit" variant="outline">
+          <ArrowUpRightIcon />
+        </Button>
+      </div>
+    </div>
+  )
+}
+
+// ---- example 14 ----
+function ButtonGroupDemo() {
+  const [label, setLabel] = React.useState("personal")
+
+  return (
+    <ButtonGroup>
+      <ButtonGroup className="hidden sm:flex">
+        <Button variant="outline" size="icon" aria-label="Go Back">
+          <ArrowLeftIcon />
+        </Button>
+      </ButtonGroup>
+      <ButtonGroup>
+        <Button variant="outline">Archive</Button>
+        <Button variant="outline">Report</Button>
+      </ButtonGroup>
+      <ButtonGroup>
+        <Button variant="outline">Snooze</Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger render={<Button variant="outline" size="icon" aria-label="More Options"><MoreHorizontalIcon /></Button>} />
+          <DropdownMenuContent align="end" className="w-40">
+            <DropdownMenuGroup>
+              <DropdownMenuItem>
+                <MailCheckIcon />
+                Mark as Read
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <ArchiveIcon />
+                Archive
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuItem>
+                <ClockIcon />
+                Snooze
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <CalendarPlusIcon />
+                Add to Calendar
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                <ListFilterIcon />
+                Add to List
+              </DropdownMenuItem>
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger>
+                  <TagIcon />
+                  Label As...
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent>
+                  <DropdownMenuRadioGroup
+                    value={label}
+                    onValueChange={setLabel}
+                  >
+                    <DropdownMenuRadioItem value="personal">
+                      Personal
+                    </DropdownMenuRadioItem>
+                    <DropdownMenuRadioItem value="work">
+                      Work
+                    </DropdownMenuRadioItem>
+                    <DropdownMenuRadioItem value="other">
+                      Other
+                    </DropdownMenuRadioItem>
+                  </DropdownMenuRadioGroup>
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuItem variant="destructive">
+                <Trash2Icon />
+                Trash
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </ButtonGroup>
+    </ButtonGroup>
+  )
+}
+
+// ---- example 15 ----
+const translations: Translations = {
+  en: {
+    dir: "ltr",
+    values: {
+      button: "Button",
+      submit: "Submit",
+      delete: "Delete",
+      loading: "Loading",
+    },
+  },
+  ar: {
+    dir: "rtl",
+    values: {
+      button: "زر",
+      submit: "إرسال",
+      delete: "حذف",
+      loading: "جاري التحميل",
+    },
+  },
+  he: {
+    dir: "rtl",
+    values: {
+      button: "כפתור",
+      submit: "שלח",
+      delete: "מחק",
+      loading: "טוען",
+    },
+  },
+}
+
+function ButtonRtl() {
+  const { dir, t } = useTranslation(translations, "ar")
+
+  return (
+    <div className="flex flex-wrap items-center gap-2 md:flex-row" dir={dir}>
+      <Button variant="outline">{t.button}</Button>
+      <Button variant="destructive">{t.delete}</Button>
+      <Button variant="outline">
+        {t.submit}{" "}
+        <ArrowRightIcon className="rtl:rotate-180" data-icon="inline-end" />
+      </Button>
+      <Button variant="outline" size="icon" aria-label="Add">
+        <PlusIcon />
+      </Button>
+      <Button variant="secondary" disabled>
+        <Spinner data-icon="inline-start" /> {t.loading}
+      </Button>
+    </div>
+  )
+}
+
 const meta = {
   title: "Components/Button",
   tags: ["autodocs"],
@@ -177,4 +352,19 @@ export const ButtonLoadingStory: Story = {
 export const ButtonRenderStory: Story = {
   name: "Render",
   render: () => <ButtonRender />,
+}
+
+export const ButtonSizeStory: Story = {
+  name: "Size",
+  render: () => <ButtonSize />,
+}
+
+export const ButtonGroupDemoStory: Story = {
+  name: "Group Demo",
+  render: () => <ButtonGroupDemo />,
+}
+
+export const ButtonRtlStory: Story = {
+  name: "Rtl",
+  render: () => <ButtonRtl />,
 }

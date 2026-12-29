@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import * as React from "react"
 import { Progress, ProgressLabel, ProgressValue } from "@/components/ui/progress"
 import { Slider } from "@/components/ui/slider"
+import { useTranslation, type Translations } from "@/lib/language-selector"
 
 // ---- example 1 ----
 function ProgressDemo() {
@@ -43,6 +44,61 @@ function ProgressControlled() {
   )
 }
 
+// ---- example 4 ----
+const translations: Translations = {
+  en: {
+    dir: "ltr",
+    values: {
+      label: "Upload progress",
+    },
+  },
+  ar: {
+    dir: "rtl",
+    values: {
+      label: "تقدم الرفع",
+    },
+  },
+  he: {
+    dir: "rtl",
+    values: {
+      label: "התקדמות העלאה",
+    },
+  },
+}
+
+function toArabicNumerals(num: number): string {
+  const arabicNumerals = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"]
+  return num
+    .toString()
+    .split("")
+    .map((digit) => arabicNumerals[parseInt(digit, 10)])
+    .join("")
+}
+
+function ProgressRtl() {
+  const { dir, t, language } = useTranslation(translations, "ar")
+
+  const formatNumber = (num: number): string => {
+    if (language === "ar") {
+      return toArabicNumerals(num)
+    }
+    return num.toString()
+  }
+
+  return (
+    <Progress value={56} className="w-full max-w-sm" dir={dir}>
+      <ProgressLabel>{t.label}</ProgressLabel>
+      <ProgressValue>
+        {(value) => (
+          <span className="ms-auto">
+            {formatNumber(parseFloat(value ?? "0"))}%
+          </span>
+        )}
+      </ProgressValue>
+    </Progress>
+  )
+}
+
 const meta = {
   title: "Components/Progress",
   tags: ["autodocs"],
@@ -65,4 +121,9 @@ export const ProgressWithLabelStory: Story = {
 export const ProgressControlledStory: Story = {
   name: "Controlled",
   render: () => <ProgressControlled />,
+}
+
+export const ProgressRtlStory: Story = {
+  name: "Rtl",
+  render: () => <ProgressRtl />,
 }

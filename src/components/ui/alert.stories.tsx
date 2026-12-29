@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { CheckCircle2Icon, InfoIcon, AlertCircleIcon, AlertTriangleIcon } from "lucide-react"
 import { Alert, AlertDescription, AlertTitle, AlertAction } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import * as React from "react"
+import { useTranslation, type Translations } from "@/lib/language-selector"
 
 // ---- example 1 ----
 function AlertDemo() {
@@ -86,6 +88,75 @@ function AlertColors() {
   )
 }
 
+// ---- example 6 ----
+const translations: Translations = {
+  en: {
+    dir: "ltr",
+    values: {
+      paymentTitle: "Payment successful",
+      paymentDescription:
+        "Your payment of $29.99 has been processed. A receipt has been sent to your email address.",
+      featureTitle: "New feature available",
+      featureDescription:
+        "We've added dark mode support. You can enable it in your account settings.",
+    },
+  },
+  ar: {
+    dir: "rtl",
+    values: {
+      paymentTitle: "تم الدفع بنجاح",
+      paymentDescription:
+        "تمت معالجة دفعتك البالغة 29.99 دولارًا. تم إرسال إيصال إلى عنوان بريدك الإلكتروني.",
+      featureTitle: "ميزة جديدة متاحة",
+      featureDescription:
+        "لقد أضفنا دعم الوضع الداكن. يمكنك تفعيله في إعدادات حسابك.",
+    },
+  },
+  he: {
+    dir: "rtl",
+    values: {
+      paymentTitle: "התשלום בוצע בהצלחה",
+      paymentDescription:
+        "התשלום שלך בסך 29.99 דולר עובד. קבלה נשלחה לכתובת האימייל שלך.",
+      featureTitle: "תכונה חדשה זמינה",
+      featureDescription:
+        "הוספנו תמיכה במצב כהה. אתה יכול להפעיל אותו בהגדרות החשבון שלך.",
+    },
+  },
+}
+
+const alerts = [
+  {
+    icon: CheckCircle2Icon,
+    titleKey: "paymentTitle" as const,
+    descriptionKey: "paymentDescription" as const,
+  },
+  {
+    icon: InfoIcon,
+    titleKey: "featureTitle" as const,
+    descriptionKey: "featureDescription" as const,
+  },
+] as const
+
+function AlertRtl() {
+  const { dir, t } = useTranslation(translations, "ar")
+
+  return (
+    <div className="grid w-full max-w-md items-start gap-4" dir={dir}>
+      {alerts.map((alert, index) => {
+        const Icon = alert.icon
+        return (
+          <Alert key={index}>
+            <Icon />
+            <AlertTitle>{t[alert.titleKey]}</AlertTitle>
+            <AlertDescription>{t[alert.descriptionKey]}</AlertDescription>
+          </Alert>
+        )
+      })}
+    </div>
+  )
+}
+
 const meta = {
   title: "Components/Alert",
   tags: ["autodocs"],
@@ -118,4 +189,9 @@ export const AlertActionExampleStory: Story = {
 export const AlertColorsStory: Story = {
   name: "Colors",
   render: () => <AlertColors />,
+}
+
+export const AlertRtlStory: Story = {
+  name: "Rtl",
+  render: () => <AlertRtl />,
 }

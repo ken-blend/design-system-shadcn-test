@@ -3,6 +3,7 @@ import { TooltipProvider, Tooltip, TooltipContent, TooltipTrigger } from "@/comp
 import { Button } from "@/components/ui/button"
 import { SaveIcon } from "lucide-react"
 import { Kbd } from "@/components/ui/kbd"
+import { useTranslation, type Translations } from "@/lib/language-selector"
 
 // ---- example 1 ----
 function RootLayout({ children }) {
@@ -71,6 +72,78 @@ function TooltipDisabled() {
   )
 }
 
+// ---- example 6 ----
+const translations: Translations = {
+  en: {
+    dir: "ltr",
+    values: {
+      content: "Add to library",
+      "inline-start": "Inline Start",
+      left: "Left",
+      top: "Top",
+      bottom: "Bottom",
+      right: "Right",
+      "inline-end": "Inline End",
+    },
+  },
+  ar: {
+    dir: "rtl",
+    values: {
+      content: "إضافة إلى المكتبة",
+      "inline-start": "بداية السطر",
+      left: "يسار",
+      top: "أعلى",
+      bottom: "أسفل",
+      right: "يمين",
+      "inline-end": "نهاية السطر",
+    },
+  },
+  he: {
+    dir: "rtl",
+    values: {
+      content: "הוסף לספרייה",
+      "inline-start": "תחילת השורה",
+      left: "שמאל",
+      top: "למעלה",
+      bottom: "למטה",
+      right: "ימין",
+      "inline-end": "סוף השורה",
+    },
+  },
+}
+
+const physicalSides = ["left", "top", "bottom", "right"] as const
+const logicalSides = ["inline-start", "inline-end"] as const
+
+function TooltipRtl() {
+  const { dir, t } = useTranslation(translations, "ar")
+
+  return (
+    <div className="grid gap-4">
+      <div className="flex flex-wrap justify-center gap-2">
+        {physicalSides.map((side) => (
+          <Tooltip key={side}>
+            <TooltipTrigger render={<Button variant="outline">{t[side]}</Button>} />
+            <TooltipContent side={side} dir={dir}>
+              {t.content}
+            </TooltipContent>
+          </Tooltip>
+        ))}
+      </div>
+      <div className="flex flex-wrap justify-center gap-2">
+        {logicalSides.map((side) => (
+          <Tooltip key={side}>
+            <TooltipTrigger render={<Button variant="outline">{t[side]}</Button>} />
+            <TooltipContent side={side} dir={dir}>
+              {t.content}
+            </TooltipContent>
+          </Tooltip>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 const meta = {
   title: "Components/Tooltip",
   tags: ["autodocs"],
@@ -103,4 +176,9 @@ export const TooltipKeyboardStory: Story = {
 export const TooltipDisabledStory: Story = {
   name: "Disabled",
   render: () => <TooltipDisabled />,
+}
+
+export const TooltipRtlStory: Story = {
+  name: "Rtl",
+  render: () => <TooltipRtl />,
 }

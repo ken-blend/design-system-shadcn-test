@@ -15,18 +15,6 @@ function RootLayout({ children }) {
 }
 
 // ---- example 2 ----
-function RootLayout2({ children }) {
-  return (
-    <html lang="en">
-      <body>
-        {children}
-        <Toaster />
-      </body>
-    </html>
-  )
-}
-
-// ---- example 3 ----
 function ToastDemo() {
   function showToast() {
     const id = toast.add({
@@ -48,7 +36,7 @@ function ToastDemo() {
   )
 }
 
-// ---- example 4 ----
+// ---- example 3 ----
 function ToastPromise() {
   function showToast() {
     toast.promise(
@@ -70,6 +58,65 @@ function ToastPromise() {
   )
 }
 
+// ---- example 4 ----
+function ToastTypes() {
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Button
+        variant="outline"
+        onClick={() => toast.add({ description: "Event has been created." })}
+      >
+        Default
+      </Button>
+      <Button
+        variant="outline"
+        onClick={() =>
+          toast.add({
+            type: "success",
+            description: "Event has been created.",
+          })
+        }
+      >
+        Success
+      </Button>
+      <Button
+        variant="outline"
+        onClick={() =>
+          toast.add({
+            type: "info",
+            description: "Arrive 10 minutes before the event.",
+          })
+        }
+      >
+        Info
+      </Button>
+      <Button
+        variant="outline"
+        onClick={() =>
+          toast.add({
+            type: "warning",
+            description: "The event cannot start before 8:00 AM.",
+          })
+        }
+      >
+        Warning
+      </Button>
+      <Button
+        variant="outline"
+        onClick={() =>
+          toast.add({
+            type: "error",
+            description: "The event could not be created.",
+            priority: "high",
+          })
+        }
+      >
+        Error
+      </Button>
+    </div>
+  )
+}
+
 const meta = {
   title: "Components/Toast",
   tags: ["autodocs"],
@@ -84,11 +131,6 @@ export const RootLayoutStory: Story = {
   render: () => <RootLayout />,
 }
 
-export const RootLayout2Story: Story = {
-  name: "Root Layout",
-  render: () => <RootLayout2 />,
-}
-
 export const ToastDemoStory: Story = {
   name: "Demo",
   render: () => <ToastDemo />,
@@ -97,4 +139,9 @@ export const ToastDemoStory: Story = {
 export const ToastPromiseStory: Story = {
   name: "Promise",
   render: () => <ToastPromise />,
+}
+
+export const ToastTypesStory: Story = {
+  name: "Types",
+  render: () => <ToastTypes />,
 }

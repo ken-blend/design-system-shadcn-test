@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { Badge } from "@/components/ui/badge"
 import { BadgeCheck, BookmarkIcon, ArrowUpRightIcon } from "lucide-react"
 import { Spinner } from "@/components/ui/spinner"
+import * as React from "react"
+import { useTranslation, type Translations } from "@/lib/language-selector"
 
 // ---- example 1 ----
 function BadgeDemo() {
@@ -90,6 +92,64 @@ function BadgeCustomColors() {
   )
 }
 
+// ---- example 7 ----
+const translations: Translations = {
+  en: {
+    dir: "ltr",
+    values: {
+      badge: "Badge",
+      secondary: "Secondary",
+      destructive: "Destructive",
+      outline: "Outline",
+      verified: "Verified",
+      bookmark: "Bookmark",
+    },
+  },
+  ar: {
+    dir: "rtl",
+    values: {
+      badge: "شارة",
+      secondary: "ثانوي",
+      destructive: "مدمر",
+      outline: "مخطط",
+      verified: "متحقق",
+      bookmark: "إشارة مرجعية",
+    },
+  },
+  he: {
+    dir: "rtl",
+    values: {
+      badge: "תג",
+      secondary: "משני",
+      destructive: "הרסני",
+      outline: "קווי מתאר",
+      verified: "מאומת",
+      bookmark: "סימנייה",
+    },
+  },
+}
+
+function BadgeRtl() {
+  const { dir, t } = useTranslation(translations, "ar")
+
+  return (
+    <div className="flex w-full flex-wrap justify-center gap-2" dir={dir}>
+      <Badge>{t.badge}</Badge>
+      <Badge variant="secondary">{t.secondary}</Badge>
+      <Badge variant="destructive">{t.destructive}</Badge>
+      <Badge variant="outline">{t.outline}</Badge>
+      <Badge variant="secondary">
+        <BadgeCheck data-icon="inline-start" />
+        {t.verified}
+      </Badge>
+      <Badge variant="outline">
+        {t.bookmark}
+        <BookmarkIcon data-icon="inline-end" />
+      </Badge>
+    </div>
+  )
+}
+
 const meta = {
   title: "Components/Badge",
   tags: ["autodocs"],
@@ -127,4 +187,9 @@ export const BadgeAsLinkStory: Story = {
 export const BadgeCustomColorsStory: Story = {
   name: "Custom Colors",
   render: () => <BadgeCustomColors />,
+}
+
+export const BadgeRtlStory: Story = {
+  name: "Rtl",
+  render: () => <BadgeRtl />,
 }

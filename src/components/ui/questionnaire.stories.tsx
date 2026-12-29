@@ -4,8 +4,9 @@ import { toast } from "sonner"
 import { Questionnaire, QuestionnaireActions, QuestionnaireChoice, QuestionnaireChoices, QuestionnaireDescription, QuestionnaireError, QuestionnaireInput, QuestionnaireItem, QuestionnaireNext, QuestionnairePrevious, QuestionnaireProgress, QuestionnaireSkip, QuestionnaireSubmit, QuestionnaireTitle } from "@/components/ui/questionnaire"
 import type { QuestionnaireItemStatus } from "@shadcn/react/questionnaire"
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { z } from "zod"
+import { Card, CardAction, CardContent, CardFooter, CardHeader, CardDescription, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 
 // ---- example 1 ----
@@ -446,6 +447,183 @@ function QuestionnaireShortcuts() {
 
 // ---- example 6 ----
 const items6 = [
+  { name: "detail", required: true },
+  { name: "audience", required: true },
+] as const
+
+const questionnaireSchema = z
+  .object({
+    detail: z.enum(["summary", "complete"]),
+    audience: z.enum(["team", "public"]),
+  })
+  .superRefine((answers, context) => {
+    if (answers.audience === "public" && answers.detail === "summary") {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        message:
+          "Public answers need enough context. Choose a complete answer.",
+        path: ["detail"],
+      })
+    }
+  })
+
+type QuestionnaireItemName = keyof z.infer<typeof questionnaireSchema>
+type QuestionnaireErrors = Partial<Record<QuestionnaireItemName, string>>
+
+function ValidationProgress() {
+  return (
+    <QuestionnaireProgress
+      className="min-w-0"
+      render={(props, state) => (
+        <div {...props}>
+          {state.current} / {state.total}
+        </div>
+      )}
+    />
+  )
+}
+
+function QuestionnaireValidation() {
+  const [item, setItem] = React.useState("detail")
+  const [errors, setErrors] = React.useState<QuestionnaireErrors>({})
+
+  function clearError(name: QuestionnaireItemName) {
+    setErrors((currentErrors) => {
+      if (!currentErrors[name]) {
+        return currentErrors
+      }
+
+      const nextErrors = { ...currentErrors }
+      delete nextErrors[name]
+      return nextErrors
+    })
+  }
+
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+
+    const result = questionnaireSchema.safeParse(
+      Object.fromEntries(new FormData(event.currentTarget))
+    )
+
+    if (result.success) {
+      setErrors({})
+      toast("Agent response configured", {
+        description: `Detail: ${result.data.detail} · Audience: ${result.data.audience}`,
+      })
+      return
+    }
+
+    const nextErrors: QuestionnaireErrors = {}
+
+    for (const issue of result.error.issues) {
+      const name = issue.path[0]
+
+      if ((name === "detail" || name === "audience") && !nextErrors[name]) {
+        nextErrors[name] = issue.message
+      }
+    }
+
+    const firstInvalidItem = result.error.issues[0]?.path[0]
+
+    setErrors(nextErrors)
+
+    if (firstInvalidItem === "detail" || firstInvalidItem === "audience") {
+      setItem(firstInvalidItem)
+    }
+  }
+
+  return (
+    <Questionnaire
+      className="mx-auto max-w-md"
+      item={item}
+      items6={items6}
+      onItemChange={setItem}
+      onSubmit={handleSubmit}
+    >
+      <Card className="w-full">
+        <QuestionnaireItem
+          invalid={Boolean(errors.detail)}
+          name="detail"
+          required
+        >
+          <CardHeader>
+            <QuestionnaireTitle>
+              How much detail should the answer include?
+            </QuestionnaireTitle>
+            <QuestionnaireDescription>
+              Choose the response depth.
+            </QuestionnaireDescription>
+            <CardAction>
+              <ValidationProgress />
+            </CardAction>
+          </CardHeader>
+          <CardContent>
+            <QuestionnaireChoices>
+              <QuestionnaireChoice
+                value="summary"
+                onChange={() => clearError("detail")}
+              >
+                Concise summary
+              </QuestionnaireChoice>
+              <QuestionnaireChoice
+                value="complete"
+                onChange={() => clearError("detail")}
+              >
+                Complete answer
+              </QuestionnaireChoice>
+            </QuestionnaireChoices>
+            <QuestionnaireError>{errors.detail}</QuestionnaireError>
+          </CardContent>
+        </QuestionnaireItem>
+
+        <QuestionnaireItem
+          invalid={Boolean(errors.audience)}
+          name="audience"
+          required
+        >
+          <CardHeader>
+            <QuestionnaireTitle>Who will read the answer?</QuestionnaireTitle>
+            <QuestionnaireDescription>
+              Public answers require complete context.
+            </QuestionnaireDescription>
+            <CardAction>
+              <ValidationProgress />
+            </CardAction>
+          </CardHeader>
+          <CardContent>
+            <QuestionnaireChoices>
+              <QuestionnaireChoice
+                value="team"
+                onChange={() => clearError("audience")}
+              >
+                My team
+              </QuestionnaireChoice>
+              <QuestionnaireChoice
+                value="public"
+                onChange={() => clearError("audience")}
+              >
+                Public audience
+              </QuestionnaireChoice>
+            </QuestionnaireChoices>
+            <QuestionnaireError>{errors.audience}</QuestionnaireError>
+          </CardContent>
+        </QuestionnaireItem>
+
+        <CardFooter>
+          <QuestionnaireActions>
+            <QuestionnairePrevious />
+            <QuestionnaireNext>Next</QuestionnaireNext>
+            <QuestionnaireSubmit>Validate answers</QuestionnaireSubmit>
+          </QuestionnaireActions>
+        </CardFooter>
+      </Card>
+    </Questionnaire>
+  )
+}
+
+// ---- example 7 ----
+const items7 = [
   { name: "scope", required: true },
   { name: "checks", required: true },
   { name: "output", required: true },
@@ -482,7 +660,7 @@ function QuestionnaireControlled() {
       <Questionnaire
         className="mt-auto"
         item={item}
-        items6={items6}
+        items7={items7}
         onItemChange={setItem}
         onSubmit={handleSubmit}
       >
@@ -553,8 +731,8 @@ function QuestionnaireControlled() {
   )
 }
 
-// ---- example 7 ----
-const items7 = [
+// ---- example 8 ----
+const items8 = [
   { name: "change", required: true },
   { name: "verification", required: true },
   { name: "notes" },
@@ -580,7 +758,7 @@ function QuestionnaireResume() {
     <Questionnaire
       className="mx-auto max-w-md"
       defaultItem="verification"
-      items7={items7}
+      items8={items8}
       onReset={() => toast("Saved answers restored")}
       onSubmit={handleSubmit}
     >
@@ -648,7 +826,7 @@ function QuestionnaireResume() {
   )
 }
 
-// ---- example 8 ----
+// ---- example 9 ----
 function QuestionnaireConditional() {
   const [runtime, setRuntime] = React.useState("local")
   const items = React.useMemo(
@@ -752,8 +930,8 @@ function QuestionnaireConditional() {
   )
 }
 
-// ---- example 9 ----
-const items9 = [
+// ---- example 10 ----
+const items10 = [
   { name: "permission", required: true },
   { name: "verification", required: true },
 ] as const
@@ -788,7 +966,7 @@ function QuestionnaireNavigationState() {
     <Questionnaire
       className="mx-auto max-w-md"
       item={item}
-      items9={items9}
+      items10={items10}
       onItemChange={(nextItem) => setItem(nextItem as ItemName)}
       onSubmit={handleSubmit}
     >
@@ -852,8 +1030,8 @@ function QuestionnaireNavigationState() {
   )
 }
 
-// ---- example 10 ----
-const items10 = [
+// ---- example 11 ----
+const items11 = [
   { name: "scope", required: true },
   { name: "strategy", required: true },
   { name: "tests", required: true },
@@ -875,7 +1053,7 @@ function QuestionnaireProgressExample() {
     <Questionnaire
       className="mx-auto max-w-md"
       defaultItem="scope"
-      items10={items10}
+      items11={items11}
       onSubmit={handleSubmit}
     >
       <QuestionnaireProgress
@@ -974,8 +1152,8 @@ function QuestionnaireProgressExample() {
   )
 }
 
-// ---- example 11 ----
-const items11 = [
+// ---- example 12 ----
+const items12 = [
   { name: "task", required: true },
   { name: "review", required: true },
   { name: "delivery", required: true },
@@ -999,7 +1177,7 @@ function QuestionnaireAnimated() {
     <Questionnaire
       className="mx-auto max-w-md"
       defaultItem="task"
-      items11={items11}
+      items12={items12}
       onSubmit={handleSubmit}
     >
       <QuestionnaireProgress />
@@ -1074,8 +1252,8 @@ function QuestionnaireAnimated() {
   )
 }
 
-// ---- example 12 ----
-const items12 = [
+// ---- example 13 ----
+const items13 = [
   {
     choices: [{ value: "fix" }, { value: "refactor" }, { value: "docs" }],
     name: "task",
@@ -1106,7 +1284,7 @@ function QuestionnaireCard() {
     <Questionnaire
       className="mx-auto max-w-md"
       defaultItem="task"
-      items12={items12}
+      items13={items13}
       shortcuts="numbers"
       onSubmit={handleSubmit}
     >
@@ -1175,8 +1353,8 @@ function QuestionnaireCard() {
   )
 }
 
-// ---- example 13 ----
-const items13 = [
+// ---- example 14 ----
+const items14 = [
   { name: "scope", required: true },
   { name: "tests", required: true },
 ] as const
@@ -1201,7 +1379,7 @@ function QuestionnaireDialog() {
       <DialogContent>
         <Questionnaire
           defaultItem="scope"
-          items13={items13}
+          items14={items14}
           onSubmit={handleSubmit}
         >
           <QuestionnaireItem name="scope" required>
@@ -1290,6 +1468,16 @@ export const QuestionnaireSkipExampleStory: Story = {
 export const QuestionnaireShortcutsStory: Story = {
   name: "Shortcuts",
   render: () => <QuestionnaireShortcuts />,
+}
+
+export const ValidationProgressStory: Story = {
+  name: "Validation Progress",
+  render: () => <ValidationProgress />,
+}
+
+export const QuestionnaireValidationStory: Story = {
+  name: "Validation",
+  render: () => <QuestionnaireValidation />,
 }
 
 export const QuestionnaireControlledStory: Story = {
